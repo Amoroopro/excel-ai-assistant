@@ -1,0 +1,38 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:type="TaskPaneApp">
+
+  <Id>8b9d1c42-6a37-4e51-9f28-7d2c5a6b1e40</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Amory</ProviderName>
+  <DefaultLocale>nl-NL</DefaultLocale>
+
+  <DisplayName DefaultValue="Excel AI Assistant"/>
+
+  <Description DefaultValue="Jouw slimme AI-assistent voor Microsoft Excel."/>
+
+  <IconUrl DefaultValue="https://github.com/amoroopro.png?size=32"/>
+
+  <HighResolutionIconUrl DefaultValue="https://github.com/amoroopro.png?size=80"/>
+
+  <SupportUrl DefaultValue="https://github.com/amoroopro/excel-ai-assistant"/>
+
+  <AppDomains>
+    <AppDomain>https://amoroopro.github.io</AppDomain>
+    <AppDomain>https://excel-ai-assistant.amory-smetryns.workers.dev</AppDomain>
+  </AppDomains>
+
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://amoroopro.github.io/excel-ai-assistant/"/>
+  </DefaultSettings>
+
+  <Permissions>ReadWriteDocument</Permissions>
+
+</OfficeApp>
