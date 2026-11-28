@@ -7,23 +7,11 @@
 
   <Id>8b9d1c42-6a37-4e51-9f28-7d2c5a6b1e40</Id>
   <Version>1.0.0.0</Version>
-  <ProviderName>Amory</ProviderName>
+  <ProviderName>Excel AI Assistant</ProviderName>
   <DefaultLocale>nl-NL</DefaultLocale>
 
   <DisplayName DefaultValue="Excel AI Assistant"/>
-
-  <Description DefaultValue="Jouw slimme AI-assistent voor Microsoft Excel."/>
-
-  <IconUrl DefaultValue="https://github.com/amoroopro.png?size=32"/>
-
-  <HighResolutionIconUrl DefaultValue="https://github.com/amoroopro.png?size=80"/>
-
-  <SupportUrl DefaultValue="https://github.com/amoroopro/excel-ai-assistant"/>
-
-  <AppDomains>
-    <AppDomain>https://amoroopro.github.io</AppDomain>
-    <AppDomain>https://excel-ai-assistant.amory-smetryns.workers.dev</AppDomain>
-  </AppDomains>
+  <Description DefaultValue="Een slimme AI-assistent voor Excel."/>
 
   <Hosts>
     <Host Name="Workbook"/>
