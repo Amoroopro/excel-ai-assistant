@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Excel AI Assistant</title>
+
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f4f7f5;
+      color: #202820;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: auto;
+    }
+
+    h1 {
+      color: #147d45;
+      font-size: 25px;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      color: #65736a;
+      margin-top: 0;
+      font-size: 14px;
+    }
+
+    .status {
+      background: #e5f4e9;
+      color: #176b3b;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 20px 0;
+      font-size: 13px;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px #0000000c;
+    }
+
+    textarea, input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccd5ce;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    button {
+      background: #16834a;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 10px;
+      margin-right: 6px;
+    }
+
+    button:hover {
+      background: #106638;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    button.secondary {
+      background: #e8eee9;
+      color: #245c39;
+    }
+
+    #result {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: #748078;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <h1>🌿 Excel AI Assistant</h1>
+    <p class="subtitle">Jouw slimme assistent voor Excel</p>
+
+    <div class="status" id="status">
+      Verbinding wordt gecontroleerd...
+    </div>
+
+    <section class="panel">
+      <h3>💬 Stel een vraag aan de AI</h3>
+
+      <textarea
+        id="question"
+        placeholder="Bijvoorbeeld: Maak een formule die alle getallen in kolom B optelt."
+      ></textarea>
+
+      <button id="askButton" onclick="askAssistant()">
+        Vraag stellen
+      </button>
+
+      <button class="secondary" onclick="readSelection()">
+        Lees geselecteerde cellen
+      </button>
+    </section>
+
+    <section class="panel">
+      <h3>🤖 Antwoord van de AI</h3>
+      <div id="result">Je antwoord verschijnt hier.</div>
+    </section>
+
+    <section class="panel">
+      <h3>🧮 Formule invoegen</h3>
+
+      <p class="small">
+        Selecteer eerst een cel in Excel en vul hieronder een formule in.
+      </p>
+
+      <input
+        id="formula"
+        type="text"
+        placeholder="Bijvoorbeeld: =SUM(B2:B10)"
+      >
+
+      <button onclick="insertFormula()">
+        Voeg formule in Excel in
+      </button>
+    </section>
+
+  </main>
+
+  <script>
+    const API_URL =
+      "https://excel-ai-assistant.amory-smetryns.workers.dev";
+
+    let excelAvailable = false;
+
+    Office.onReady((info) => {
+      const status = document.getElementById("status");
+
+      if (info.host === Office.HostType.Excel) {
+        excelAvailable = true;
+        status.textContent = "✅ Verbonden met Excel!";
+      } else {
+        status.textContent =
+          "ℹ️ Previewmodus: de AI is beschikbaar, Excel-functies werken alleen binnen Excel.";
+      }
+    });
+
+    async function askAssistant() {
+      const question =
+        document.getElementById("question").value.trim();
+
+      const result =
+        document.getElementById("result");
+
+      const button =
+        document.getElementById("askButton");
+
+      if (!question) {
+        result.textContent = "Typ eerst een vraag.";
+        return;
+      }
+
+      button.disabled = true;
+      result.textContent = "🤖 De AI denkt na...";
+
+      try {
+        const response = await fetch(
+          API_URL + "/api/chat",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              question: question
+            })
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || "Er ging iets mis."
+          );
+        }
+
+        result.textContent =
+          data.answer || "De AI heeft geen antwoord gegeven.";
+
+      } catch (error) {
+        result.textContent =
+          "❌ Er ging iets mis:\n" + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function readSelection() {
+      const result =
+        document.getElementById("result");
+
+      if (!excelAvailable) {
+        result.textContent =
+          "Open de assistent vanuit Excel om cellen te lezen.";
+        return;
+      }
+
+      try {
+        await Excel.run(async (context) => {
+          const range =
+            context.workbook.getSelectedRange();
+
+          range.load(["address", "values"]);
+
+          await context.sync();
+
+          const cellData = JSON.stringify(
+            range.values,
+            null,
+            2
+          );
+
+          result.textContent =
+            "Geselecteerde cellen: " +
+            range.address +
+            "\n\nInhoud:\n" +
+            cellData;
+        });
+
+      } catch (error) {
+        result.textContent =
+          "❌ Fout bij het lezen van Excel: " +
+          error.message;
+      }
+    }
+
+    async function insertFormula() {
+      const formula =
+        document.getElementById("formula").value.trim();
+
+      const result =
+        document.getElementById("result");
+
+      if (!formula.startsWith("=")) {
+        result.textContent =
+          "Een Excel-formule moet beginnen met =";
+        return;
+      }
+
+      if (!excelAvailable) {
+        result.textContent =
+          "Open de assistent vanuit Excel om een formule in te voegen.";
+        return;
+      }
+
+      try {
+        await Excel.run(async (context) => {
+          const range =
+            context.workbook.getSelectedRange();
+
+          range.formulas = [[formula]];
+
+          await context.sync();
+        });
+
+        result.textContent =
+          "✅ De formule is succesvol ingevoegd in Excel!";
+
+      } catch (error) {
+        result.textContent =
+          "❌ Fout bij het invoegen: " +
+          error.message;
+      }
+    }
+  </script>
+</body>
+</html>
